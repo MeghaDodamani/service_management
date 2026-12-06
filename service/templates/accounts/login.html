@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
 
     <style>
@@ -28,8 +30,6 @@
             border-radius: 16px;
             box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
         }
-
-        
 
         .heading {
             text-align: center;
@@ -74,6 +74,44 @@
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
         }
 
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #2563eb;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 22px;
+        }
+
+        .forgot-password a {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
         .login-btn {
             width: 100%;
             padding: 14px;
@@ -108,6 +146,26 @@
             text-decoration: underline;
         }
 
+        .error-message {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
         @media (max-width: 480px) {
             .login-container {
                 padding: 28px 22px;
@@ -115,46 +173,84 @@
         }
     </style>
 </head>
-{% if error %}
-    <p style ="color: red; text-align:right;margin-bottom:15px;">
-        {{error}}
-    </p>
-{% endif %}
 
 <body>
 
     <div class="login-container">
-
 
         <div class="heading">
             <h1>Welcome Back</h1>
             <p>Sign in to your account to continue</p>
         </div>
 
+        {% if error %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="success-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
         <form method="POST">
             {% csrf_token %}
 
             <div class="form-group">
                 <label for="email">Email Address</label>
-                <input type="email"  id="email" name="email" placeholder="Enter your email" required>
+
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
                 
             </div>
 
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="Enter your password" required>
-            </div>
 
-            <button type="submit" class="login-btn">Sign In</button>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    <button type="button" class="toggle-password" id="toggleButton" onclick="togglePassword()">
+                        Show
+                    </button>
+                </div>
+            </div>
+            <div class="forgot-password">
+    <a href="{% url 'forgot_password' %}">
+        Forgot Password?
+    </a>
+</div>
+
+            <button type="submit" class="login-btn">
+                Sign In
+            </button>
 
         </form>
 
         <div class="footer-text">
             Don't have an account?
-            <a href="/register/">Create account</a>
+            <a href="{% url 'register' %}">Create account</a>
         </div>
 
     </div>
+
+    <script>
+        function togglePassword() {
+
+            const password = document.getElementById("password");
+            const button = document.getElementById("toggleButton");
+
+            if (password.type === "password") {
+                password.type = "text";
+                button.textContent = "Hide";
+            } else {
+                password.type = "password";
+                button.textContent = "Show";
+            }
+        }
+    </script>
 
 </body>
 </html>
